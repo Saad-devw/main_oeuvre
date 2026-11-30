@@ -24,7 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::post('ouvriers/import', [OuvrierController::class, 'import'])->name('ouvriers.import');
 
     Route::post('ouvriers/bulk-pdf', [OuvrierController::class, 'bulkPdf'])->name('ouvriers.bulk-pdf');
-    
+
     Route::resource('ouvriers', OuvrierController::class);
 
     // Employees CRUD
@@ -34,6 +34,10 @@ Route::middleware('auth')->group(function () {
     // Document generation
     Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
     Route::post('/documents/generate', [DocumentController::class, 'generate'])->name('documents.generate');
+    Route::get('documents/history', [DocumentController::class, 'history'])->name('documents.history');
+    Route::get('documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+    Route::post('documents/{document}/regenerate', [DocumentController::class, 'regenerate'])->name('documents.regenerate');
+    Route::delete('documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
 
 
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

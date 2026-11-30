@@ -43,8 +43,14 @@ class Document extends Model
             'ouvrier_id'                     // foreign key of Ouvrier on pivot
         );
     }
+
     public function createdBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+    
+    public function creator()
+    {
+        return $this->belongsTo(\App\Models\User::class, 'created_by');
     }
 }

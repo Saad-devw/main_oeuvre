@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Document;
 use App\Models\Ouvrier;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
 use NumberFormatter;
 use setasign\Fpdi\Fpdi;
@@ -26,20 +27,23 @@ class DocumentGenerator
     }
 
     /**
-     * Returns the path of a single .pdf (12 workers or fewer)
-     * or of a .zip containing several PDF parts.
+     * Generates the file (a .pdf for 12 workers or fewer, otherwise a .zip of PDF parts),
+     * keeps it in permanent storage and returns its storage-relative path
+     * (e.g. "generations/68/documents_11_2026_68.zip").
      */
     public function generate(Document $generation, array $orderedIds): string
     {
+        // keep exactly the order of the list (as submitted by the form)
         $workers = Ouvrier::whereIn('id', $orderedIds)->get()
-        ->sortBy(fn ($o) => array_search($o->id, $orderedIds))
-        ->values();
+            ->sortBy(fn ($o) => array_search($o->id, $orderedIds))
+            ->values();
 
         $chunks = $workers->chunk(self::CHUNK);
         $base   = 'documents_' . $generation->start_date->format('m_Y') . '_' . $generation->id;
 
         if ($chunks->count() <= 1) {
-            return $this->buildPdf($workers, $generation, $base . '.pdf');
+            $tmp = $this->buildPdf($workers, $generation, $base . '.pdf');
+            return $this->store($tmp, $generation);
         }
 
         $zipPath = $this->tempDir . '/' . $base . '.zip';
@@ -50,7 +54,7 @@ class DocumentGenerator
 
         $parts = [];
         foreach ($chunks as $i => $chunk) {
-            $name = $base . '_partie' . str_pad($i + 1, 2, '0', STR_PAD_LEFT) . '.pdf';
+            $name    = $base . '_partie' . str_pad($i + 1, 2, '0', STR_PAD_LEFT) . '.pdf';
             $path    = $this->buildPdf($chunk->values(), $generation, $name);
             $parts[] = $path;
             $zip->addFile($path, $name);
@@ -63,7 +67,23 @@ class DocumentGenerator
             @unlink($p);
         }
 
-        return $zipPath;
+        return $this->store($zipPath, $generation);
+    }
+
+    /**
+     * Move the finished file to permanent storage and return its relative path.
+     */
+    private function store(string $tmpPath, Document $generation): string
+    {
+        $name = basename($tmpPath);
+        $dir  = 'generations/' . $generation->id;
+
+        // replace any previous file of this generation (e.g. when regenerating)
+        Storage::disk('local')->deleteDirectory($dir);
+        Storage::disk('local')->putFileAs($dir, new File($tmpPath), $name);
+        @unlink($tmpPath);
+
+        return $dir . '/' . $name;
     }
 
     /**
