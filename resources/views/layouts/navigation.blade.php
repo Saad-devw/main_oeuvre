@@ -40,26 +40,62 @@
             {{ __('Ouvriers saisonniers') }}
         </x-sidebar-link>
 
-        {{-- Documents --}}
-        <x-sidebar-link :href="route('documents.index')" :active="request()->routeIs('documents.*')">
-            <x-slot name="icon">
-                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-            </x-slot>
-            {{ __('Documents du mois') }}
-        </x-sidebar-link>
+        {{-- Documents (collapsible group) --}}
+        @php
+            $docsActive = request()->routeIs('documents.*');
+            $subLink    = 'flex items-center gap-2.5 px-3 py-2 rounded-lg text-[13px] transition-colors';
+            $subOn      = 'bg-white/15 text-white font-semibold';
+            $subOff     = 'text-green-50/70 hover:bg-white/10 hover:text-white';
+        @endphp
 
-        <x-sidebar-link :href="route('documents.history')" :active="request()->routeIs('documents.history')">
-            <x-slot name="icon">
-                <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
-                        d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        <div x-data="{ open: {{ $docsActive ? 'true' : 'false' }} }">
+
+            {{-- Group header --}}
+            <button type="button" @click="open = !open"
+                class="group w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors
+                    {{ $docsActive ? 'text-white font-semibold' : 'text-green-50/75 hover:bg-white/10 hover:text-white' }}"
+                :class="(!open && {{ $docsActive ? 'true' : 'false' }}) ? 'bg-white/15' : ''">
+
+                <span class="w-5 flex items-center justify-center flex-shrink-0
+                    {{ $docsActive ? 'text-white' : 'text-green-100/60 group-hover:text-white' }}">
+                    <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                </span>
+
+                <span class="flex-1 text-left truncate">{{ __('Documents') }}</span>
+
+                <svg class="w-4 h-4 text-green-100/60 flex-shrink-0 transition-transform duration-200"
+                    :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
                 </svg>
-            </x-slot>
-            {{ __('Historique') }}
-        </x-sidebar-link>
+            </button>
+
+            {{-- Sub links --}}
+            <div x-show="open" x-transition.opacity.duration.150ms
+                @unless ($docsActive) style="display: none;" @endunless
+                class="mt-1 ml-5 pl-3 border-l border-white/15 space-y-0.5">
+
+                <a href="{{ route('documents.index') }}"
+                    class="{{ $subLink }} {{ request()->routeIs('documents.index', 'documents.generate') ? $subOn : $subOff }}">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                            d="M12 4v16m8-8H4" />
+                    </svg>
+                    {{ __('Documents du mois') }}
+                </a>
+
+                <a href="{{ route('documents.history') }}"
+                    class="{{ $subLink }} {{ request()->routeIs('documents.history') ? $subOn : $subOff }}">
+                    <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                            d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    {{ __('Historique') }}
+                </a>
+            </div>
+        </div>
 
     </nav>
 
