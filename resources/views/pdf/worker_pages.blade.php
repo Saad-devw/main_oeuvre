@@ -301,7 +301,7 @@
         </p>
         <br><br>
         <br><br>
-        <p class="right b it" style="font-size:9pt;">A FOUM EL ANCEUR, LE : {{ now()->format('d/m/Y') }}</p>
+        <p class="right b it" style="font-size:9pt;">A FOUM EL ANCEUR, LE : {{ $generatedOn }}</p>
         <p class="right b it" style="font-size:8pt;">LE PRESIDENT DE LA COMMUNE &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
     </div>
 

@@ -207,6 +207,7 @@ class DocumentGenerator
             'rcar'     => $f($g->rcar),
             'net'      => $f($g->salaire_net),
             'netWords' => $this->numberToFrenchWords((float) $g->salaire_net),
+            'generatedOn' => $g->created_at->format('d/m/Y'),
         ];
     }
 
