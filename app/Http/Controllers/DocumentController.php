@@ -14,7 +14,7 @@ class DocumentController extends Controller
 {
     public function index()
     {
-        $employees = Ouvrier::orderBy('full_name')->get();
+        $employees = Ouvrier::orderBy('id')->get();
         return view('pages.recrutement.index', compact('employees'));
     }
 
